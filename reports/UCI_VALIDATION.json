@@ -1,0 +1,29 @@
+{
+  "source_hash_matches": true,
+  "row_reconciliation": true,
+  "unique_fact_line_ids": true,
+  "quarantine_parquet_rows": 6019,
+  "warehouse_rows": 1027017,
+  "warehouse_net_revenue_exact": "19013462.698",
+  "sql_query_result_rows": {
+    "cohort_retention.sql": 325,
+    "country_ranking.sql": 43,
+    "growth.sql": 25,
+    "monthly_revenue.sql": 25,
+    "order_value.sql": 1,
+    "product_ranking.sql": 25,
+    "repeat_purchases.sql": 1,
+    "returns_cancellations.sql": 2,
+    "rfm.sql": 5878,
+    "yearly_revenue.sql": 3
+  },
+  "monthly_sql_matches_pandas": true,
+  "dimension_rows": {
+    "dim_customer": 5940,
+    "dim_product": 4931,
+    "dim_country": 43,
+    "dim_date": 604
+  },
+  "powerbi_fact_rows_reconciled": 1027017,
+  "business_financial_tolerance_gbp": 0.0001
+}

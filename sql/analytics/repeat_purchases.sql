@@ -1,0 +1,2 @@
+-- RetailPulse: see docs/SQL_GUIDE.md for definitions.
+WITH frequency AS (SELECT customer_key,count(DISTINCT invoice) AS orders FROM retailpulse.fact_sales JOIN retailpulse.dim_customer USING(customer_key) WHERE revenue>0 AND customer_id<>'UNKNOWN' GROUP BY customer_key) SELECT count(*) AS purchasing_customers,count(*) FILTER(WHERE orders>1) AS repeat_customers,avg((orders>1)::integer) AS repeat_rate FROM frequency;

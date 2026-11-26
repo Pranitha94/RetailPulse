@@ -1,0 +1,2 @@
+-- RetailPulse: see docs/SQL_GUIDE.md for definitions.
+WITH reference AS (SELECT max(invoice_date)::date+1 AS as_of FROM retailpulse.fact_sales) SELECT customer_id,(SELECT as_of FROM reference)-max(invoice_date)::date AS recency,count(DISTINCT invoice) AS frequency,sum(revenue) AS monetary FROM retailpulse.fact_sales JOIN retailpulse.dim_customer USING(customer_key) WHERE revenue>0 AND customer_id<>'UNKNOWN' GROUP BY customer_id ORDER BY monetary DESC;

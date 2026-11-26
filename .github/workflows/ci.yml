@@ -1,0 +1,44 @@
+name: RetailPulse CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: retailpulse
+          POSTGRES_PASSWORD: ci-test-only
+          POSTGRES_DB: retailpulse_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U retailpulse -d retailpulse_test"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      RETAILPULSE_DATABASE_URL: postgresql://retailpulse:ci-test-only@localhost:5432/retailpulse_test
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install -r requirements-lock.txt
+      - run: python -m pip install --no-deps -e .
+      - run: python -m ruff check src tests app.py
+      - run: python -m pytest -q --junitxml=reports/junit.xml
+      - run: python -m retailpulse.cli run --mode sample --postgres
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sample-verification
+          path: |
+            reports/junit.xml
+            reports/sample/metrics.json
+            reports/sample/BUSINESS_INSIGHTS.md

@@ -1,0 +1,10 @@
+{
+  "mode": "all rows of the original official workbook; parsed source reused locally",
+  "raw_rows": 1067371,
+  "quality_unchanged": true,
+  "financial_totals_unchanged": true,
+  "source_archive_sha256_unchanged": true,
+  "pipeline_seconds_excluding_excel_parse": 300.461,
+  "source_cache_parse_seconds": 284.06322590000127,
+  "warehouse_loaded": true
+}

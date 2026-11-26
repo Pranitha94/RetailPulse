@@ -1,0 +1,36 @@
+name: retailpulse
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: retailpulse
+      POSTGRES_PASSWORD: ${RETAILPULSE_DB_PASSWORD:-local-development-only}
+      POSTGRES_DB: retailpulse
+    ports:
+      - "127.0.0.1:${RETAILPULSE_DB_PORT:-55440}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U retailpulse -d retailpulse"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+  app:
+    build: .
+    environment:
+      RETAILPULSE_DATABASE_URL: postgresql://retailpulse:${RETAILPULSE_DB_PASSWORD:-local-development-only}@db:5432/retailpulse
+      RETAILPULSE_DATA_DIR: /app/data/processed/sample
+    ports:
+      - "127.0.0.1:8501:8501"
+    volumes:
+      - app_data:/app/data
+      - app_reports:/app/reports
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  postgres_data:
+  app_data:
+  app_reports:

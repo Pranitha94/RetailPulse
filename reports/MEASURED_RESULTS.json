@@ -1,0 +1,150 @@
+{
+  "data_mode": "FULL UCI ONLINE RETAIL II — real historical public source, not the synthetic sample",
+  "pipeline": {
+    "mode": "FULL UCI ONLINE RETAIL II",
+    "provenance": {
+      "source": "UCI Online Retail II",
+      "url": "https://archive.ics.uci.edu/static/public/502/online+retail+ii.zip",
+      "doi": "10.24432/C5CG6D",
+      "license": "CC BY 4.0",
+      "sha256": "572e36277c2390fbfde10664750731e0a86f55e33470d91919085f0408e67bfb",
+      "archive_bytes": 45622418
+    },
+    "quality": {
+      "raw_rows": 1067371,
+      "duplicate_rows": 34335,
+      "quarantined_rows": 6019,
+      "clean_rows": 1027017,
+      "unknown_customer_rows": 229202,
+      "cancellation_positive_quantity": 1,
+      "net_revenue": 19013462.69799999,
+      "gross_revenue": 20476260.447999995,
+      "returns_value": 1462797.75
+    },
+    "kpis": {
+      "net_revenue": 19013462.69799999,
+      "gross_revenue": 20476260.447999995,
+      "returns_value": 1462797.75,
+      "orders": 48369,
+      "positive_orders": 40077,
+      "customers": 5939,
+      "purchasing_customers": 5878,
+      "repeat_purchase_rate": 0.7238856753997959,
+      "positive_order_aov": 510.9229844549242,
+      "net_per_document": 393.09191213380456
+    },
+    "clustering": {
+      "kmeans": {
+        "silhouette": 0.36408745926550057,
+        "clusters": 4,
+        "customers": 5878,
+        "silhouette_sample_size": 2000
+      },
+      "agglomerative": {
+        "silhouette": 0.33066497526376204,
+        "clusters": 4,
+        "customers": 5878,
+        "silhouette_sample_size": 2000
+      }
+    },
+    "forecast": {
+      "selected_model": "holt_winters",
+      "selection_rule": "lowest validation MAE (test never used)",
+      "train_start": "2009-12-01",
+      "train_end": "2011-10-14",
+      "validation_start": "2011-10-15",
+      "validation_end": "2011-11-11",
+      "test_start": "2011-11-12",
+      "test_end": "2011-12-09",
+      "future_start": "2011-12-10",
+      "future_end": "2012-01-08",
+      "validation_metrics": {
+        "seasonal_naive": {
+          "mae": 13091.913571428571,
+          "rmse": 17206.928632136824,
+          "wape": 0.3269865539254229
+        },
+        "holt_winters": {
+          "mae": 12306.568298265947,
+          "rmse": 15325.53759766634,
+          "wape": 0.30737159518680934
+        }
+      },
+      "test_metrics": {
+        "seasonal_naive": {
+          "mae": 10880.098214285716,
+          "rmse": 14453.907877036108,
+          "wape": 0.22766854870419964
+        },
+        "holt_winters": {
+          "mae": 13590.85878010292,
+          "rmse": 18115.201974269723,
+          "wape": 0.2843918348133126
+        }
+      },
+      "daily_observations": 739,
+      "frequency": "calendar day; absent days zero",
+      "scope": "global all countries, all cleaned transactions",
+      "caveat": "Boundary dates may be partial. Forecast dates follow historical dataset, not today. No prediction interval."
+    },
+    "date_min": "2009-12-01 07:45:00",
+    "date_max": "2011-12-09 12:50:00",
+    "countries": 43,
+    "products": 4931,
+    "rfm_customers": 5878,
+    "top_countries": {
+      "United Kingdom": 16143989.337,
+      "EIRE": 609953.78,
+      "Netherlands": 548330.7,
+      "Germany": 411959.161,
+      "France": 321733.39,
+      "Australia": 166444.42,
+      "Switzerland": 99403.06,
+      "Spain": 91013.44,
+      "Sweden": 87775.52,
+      "Denmark": 64459.590000000004
+    },
+    "top_products": {
+      "22423": 314045.02,
+      "DOT": 309844.1,
+      "85123A": 248337.61,
+      "85099B": 178400.52,
+      "47566": 147079.73,
+      "84879": 128550.42,
+      "22086": 116298.59,
+      "POST": 110430.41,
+      "79321": 79905.13,
+      "22197": 78903.62
+    },
+    "warehouse_loaded": true,
+    "elapsed_seconds": 300.461
+  },
+  "derived": {
+    "uk_share_of_net_revenue": 0.8490820211669372,
+    "returns_to_positive_gross": 0.0714387157613478,
+    "unknown_customer_line_share": 0.2231725472898696,
+    "selected_model_test_mae_difference_vs_naive_fraction": 0.24914853822348215
+  },
+  "native_tests": {
+    "tests": 73,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "native_test_seconds": 141.399,
+  "notes": [
+    "Only aggregates are published; raw data, customer-level records, credentials, local manifests and machine identifiers are excluded.",
+    "Holt-Winters won validation but LOST to seasonal naive on final holdout; positive relative MAE difference indicates worse error.",
+    "Corrected pipeline revalidation reused ALL locally parsed original workbook rows after hash verification. The reported corrected pipeline seconds exclude Excel parsing; this is not a cold-load benchmark."
+  ],
+  "corrected_full_source_validation": {
+    "mode": "all rows of the original official workbook; parsed source reused locally",
+    "raw_rows": 1067371,
+    "quality_unchanged": true,
+    "financial_totals_unchanged": true,
+    "source_archive_sha256_unchanged": true,
+    "pipeline_seconds_excluding_excel_parse": 300.461,
+    "source_cache_parse_seconds": 284.06322590000127,
+    "warehouse_loaded": true
+  }
+}
