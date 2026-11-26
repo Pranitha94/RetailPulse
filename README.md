@@ -15,6 +15,8 @@ A reproducible retail analytics project: Python cleans invoice lines, exports a 
 - A weekly seasonal-naive forecast versus additive damped Holt–Winters, selected on validation MAE rather than final-test error.
 - Streamlit exploration and a documented Power BI build using consistent financial definitions.
 
+**Delivery:** [completion report](COMPLETION_REPORT.md) · [actual passing GitHub Actions evidence](reports/CI_RESULT.json) · [independent source-review hashes](reports/CODE_REVIEW.json).
+
 **Evidence, not badges:** [verification commands and results](reports/VERIFICATION.md) and [resume bullets](RESUME_BULLETS.md) are the places to check measured accomplishments. An included configuration is not proof that Docker, CI, Power BI, or a full-data run succeeded. Run-specific aggregates and model errors are written under `reports/<mode>/`; detailed data stays local.
 
 ## Actual historical-data dashboard

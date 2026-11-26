@@ -2,7 +2,7 @@
 
 Verification date: **November 26, 2026**. Native reference: Windows, project-local Python 3.10 environment. Container reference: Python 3.11, PostgreSQL 16. This is execution evidence, not a claim of production deployment.
 
-> **Acceptance checkpoint:** the corrected implementation passed 73 native tests, genuine empty-container bootstrap, all seven container dashboard pages, and full-source revalidation. All original source rows were reused without sampling; counts, financial totals and source SHA-256 are unchanged. Independent corrective review approved the exact current source hashes; publication and remote CI readback are the remaining gates.
+> **Completed:** corrected implementation accepted, independent corrective review approved, source published to `Pranitha94/RetailPulse`, and GitHub Actions succeeded on implementation commit `3268cde153e50d3fb448eae51e7dbde43702291b`. Actual remote logs report **73 passed in 19.02s**, no skips. A documentation-only follow-up reuses the unchanged approved implementation hashes rather than rerunning tests.
 
 ## Acceptance status
 
@@ -18,7 +18,7 @@ Verification date: **November 26, 2026**. Native reference: Windows, project-loc
 | Dashboard screenshots | Six actual captures: executive, customers/cohorts and forecast, separately for synthetic sample and full UCI data; inspected after stable rendering. |
 | Docker application | Pinned dependency installation and image build succeeded; running container read back **healthy**, HTTP health endpoint returned **ok**. Containerized sample CLI and PostgreSQL load completed successfully. A genuinely empty, non-editable container resolved its root to **/app**, automatically generated its configured sample without a preseed step, rendered **all seven pages with charts**, and preserved the generated sample timestamp on rerun. The running Compose app also authenticated using its original configured database URL. |
 | Independent source review | **Approved**: all 11 corrective files reviewed, all 34 current canonical source hashes verified; prior coverage carried forward only for 23 unchanged files. No remaining security or logic blockers. |
-| GitHub / remote CI | Repository created; source push and remote CI readback pending. |
+| GitHub / remote CI | **Published and verified**: implementation SHA `3268cde153e50d3fb448eae51e7dbde43702291b`; run **45857823074** completed **successfully**. Lint, all 73 tests, synthetic sample/PostgreSQL load and artifact upload passed. See [CI_RESULT.json](CI_RESULT.json). |
 | Power BI Desktop / PBIX | Desktop not installed. Five CSVs, relationships, DAX and manual report guide supplied; no PBIX or executed DAX claim. |
 
 ## Native commands exercised
