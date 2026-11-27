@@ -64,9 +64,18 @@ def cluster_customers(customers: pd.DataFrame, seed: int = 42) -> tuple[pd.DataF
                            ('agglomerative',AgglomerativeClustering(n_clusters=n))]:
             labels = model.fit_predict(features)
             result[name] = labels
-            score = silhouette_score(features,labels,sample_size=min(2000,len(features)),random_state=seed)
-            metrics[name] = {'silhouette':float(score),'clusters':n,'customers':len(features),
-                              'silhouette_sample_size':min(2000,len(features))}
+            sample_size = min(2000, len(features))
+            indices = np.random.RandomState(seed).permutation(len(features))[:sample_size]
+            label_count = len(np.unique(labels[indices]))
+            metric = {'silhouette': None, 'clusters': n, 'customers': len(features),
+                      'silhouette_sample_size': sample_size}
+            if 2 <= label_count < sample_size:
+                metric['silhouette'] = float(silhouette_score(
+                    features, labels, sample_size=sample_size, random_state=seed))
+            else:
+                metric['silhouette_unavailable_reason'] = (
+                    f'uniform sample has {label_count} label; requires 2 to sample_size - 1')
+            metrics[name] = metric
     return result,metrics
 
 

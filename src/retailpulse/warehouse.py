@@ -54,6 +54,8 @@ quantity numeric NOT NULL CHECK(quantity<>0), price numeric NOT NULL CHECK(price
 is_cancellation boolean NOT NULL, is_return boolean NOT NULL, source_sheet text NOT NULL, source_row bigint NOT NULL);
 CREATE INDEX IF NOT EXISTS ix_fact_date ON retailpulse.fact_sales(date_key);
 CREATE INDEX IF NOT EXISTS ix_fact_customer ON retailpulse.fact_sales(customer_key);
+CREATE INDEX IF NOT EXISTS ix_fact_product ON retailpulse.fact_sales(product_key);
+CREATE INDEX IF NOT EXISTS ix_fact_country ON retailpulse.fact_sales(country_key);
 '''
 
 
@@ -69,7 +71,10 @@ def load_postgres(tables: dict[str,pd.DataFrame],url: str) -> None:
         connection.execute("SELECT pg_advisory_xact_lock(72541419)")
         connection.execute(DDL)
         names = ['fact_sales','dim_customer','dim_product','dim_country','dim_date']
-        connection.execute(sql.SQL('TRUNCATE {}').format(sql.SQL(',').join(sql.Identifier('retailpulse',name) for name in names)))
+        # DELETE preserves deleted tuples for established MVCC snapshots;
+        # TRUNCATE can make an older repeatable-read snapshot see zero rows.
+        for name in names:
+            connection.execute(sql.SQL('DELETE FROM {}').format(sql.Identifier('retailpulse', name)))
         for name in names[1:]+names[:1]:
             frame = tables[name]
             statement = sql.SQL('COPY {} ({}) FROM STDIN').format(sql.Identifier('retailpulse',name),

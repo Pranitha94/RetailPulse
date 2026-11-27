@@ -13,10 +13,24 @@ from retailpulse.analytics import cluster_customers,cohorts,kpis,rfm
 from retailpulse.etl import clean,download,ingest,sample_data,write_json
 from retailpulse.forecast import forecast_revenue
 from retailpulse.warehouse import export_star,load_postgres,star_schema
+from retailpulse.snapshots import HASHED_FILES, artifact_hash, staged_snapshot
 
 
 def run_pipeline(mode: str,output: Path,reports: Path,input_path: Path | None = None,
                  database_url: str | None = None) -> dict:
+    output, reports = Path(output).absolute(), Path(reports).absolute()
+    with staged_snapshot(output, reports) as (stage_output, stage_reports):
+        metrics = _build_snapshot(mode, stage_output, stage_reports, input_path, database_url)
+        write_json(stage_output/'manifest.json', {
+            'version': 2, 'mode': metrics['mode'], 'reports': str(reports.resolve()),
+            'metrics': metrics, 'artifacts': {
+                name: artifact_hash(stage_output/name) for name in HASHED_FILES
+                if (stage_output/name).is_file()}})
+    return metrics
+
+
+def _build_snapshot(mode: str,output: Path,reports: Path,input_path: Path | None = None,
+                    database_url: str | None = None) -> dict:
     started = time.perf_counter()
     output.mkdir(parents=True,exist_ok=True)
     reports.mkdir(parents=True,exist_ok=True)
@@ -49,8 +63,7 @@ def run_pipeline(mode: str,output: Path,reports: Path,input_path: Path | None = 
             (output/name).unlink(missing_ok=True)
     tables = star_schema(transactions)
     export_star(tables,output/'powerbi')
-    if database_url:
-        load_postgres(tables,database_url)
+
     countries = transactions.groupby('country').revenue.sum().sort_values(ascending=False)
     products = transactions.groupby('product_id').revenue.sum().sort_values(ascending=False)
     metrics = {'mode':label,'provenance':provenance,'quality':quality,'kpis':kpis(transactions),
@@ -80,6 +93,8 @@ Forecast selection: {forecast.get('selected_model','unavailable')}; selection us
 Partial first/last calendar periods and missing trading dates affect trend comparisons.
 '''
     (reports/'BUSINESS_INSIGHTS.md').write_text(insights,encoding='utf-8')
+    if database_url:
+        load_postgres(tables,database_url)
     logging.info('Completed %s: %s cleaned lines',label,len(transactions))
     return metrics
 

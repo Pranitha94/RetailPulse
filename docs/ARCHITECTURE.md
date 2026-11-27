@@ -93,7 +93,7 @@ erDiagram
 ```
 
 - Customer/product/country keys use the first 15 hexadecimal digits of SHA-256 of the business identifier. Dimension construction checks uniqueness of those surrogate keys. They are stable identifiers, **not encryption or anonymization**.
-- `line_id` is a SHA-256 digest of a JSON array of string representations of the eight retained **source business fields**, in a fixed order, before type/sign/key normalization. JSON framing avoids ambiguous delimiter concatenation; source sheet/row coordinates are excluded. Changes to source values or parsing representations can change the key, even if normalized analytical values are equivalent.
+- `line_id` is a SHA-256 digest of a JSON array of typed representations of the eight retained **source business fields**, in a fixed order, before type/sign/key normalization. JSON framing avoids ambiguous delimiter concatenation; source sheet/row coordinates are excluded. Changes to source values or parsing representations can change the key, even if normalized analytical values are equivalent.
 - Product descriptions are selected deterministically by sorted product ID/description; this is a single representative description, not a slowly changing dimension or verified historical label.
 - `dim_date` contains only dates observed among accepted lines. It is **not** a gap-free calendar. Forecasting separately fills missing calendar days with zero; Power BI needs calendar completion before classic time intelligence.
 - Customer identity and country are independent fact relationships. The customer dimension does not assert that a customer has one unchanging country.
@@ -106,9 +106,9 @@ The quality invariant is `raw_rows = duplicate_rows + quarantined_rows + clean_r
 
 ## Warehouse replacement and failure behavior
 
-`load_postgres` obtains a transaction-level advisory lock, creates the five tables/indexes if absent, truncates those five tables together, and copies dimensions before facts. PostgreSQL constraints enforce primary/foreign keys and positive prices/nonzero quantities. Operations are scoped to the `retailpulse` schema. This is a serialized **full snapshot replacement**, not CDC, merge, or incremental history. A failing database transaction rolls back its changes.
+`load_postgres` obtains a transaction-level advisory lock, creates the five tables/indexes if absent, deletes facts then dimension contents in foreign-key-safe order, and copies dimensions before facts. PostgreSQL constraints enforce primary/foreign keys and positive prices/nonzero quantities. Operations are scoped to the `retailpulse` schema. This is a serialized **full snapshot replacement**, not CDC, merge, or incremental history. A failing database transaction rolls back its changes.
 
-`TRUNCATE` takes strong locks; readers may wait during replacement. Do not promise uninterrupted reads. Pre-existing incompatible schemas are not migrated automatically. Use a dedicated database and back up valuable data.
+Ordered `DELETE` preserves old tuples for established repeatable-read snapshots. FK lookup indexes bound refresh lookup costs; dead tuples require PostgreSQL vacuum. Separate READ COMMITTED statements are not guaranteed one shared snapshot. Pre-existing incompatible schemas are not migrated automatically. Use a dedicated database and back up valuable data.
 
 Local output files are written before database loading and are not committed as one atomic bundle. A failed run can therefore leave partial/new files beside old artifacts. Do not treat file existence as a successful run: inspect `manifest.json`, `metrics.json`, logs, and verification evidence. Download writes use a temporary `.part` archive before rename, but the remaining pipeline is not an atomic publication system.
 

@@ -36,7 +36,7 @@ Deduplication is not a fuzzy match, and is not repeated after normalization. Dis
 | `is_return` | Boolean: normalized quantity is negative. All cancellation lines are therefore returns under this policy, but other negative-quantity lines also qualify. |
 | `revenue` | Signed `quantity * price`, rounded to four decimals per line; stored/calculated in Python using floating point. |
 | `date_key` | Integer `YYYYMMDD` derived from invoice timestamp. |
-| `line_id` | SHA-256 hexadecimal string over a JSON array of the string representations of the eight retained source business fields, before normalization; not a source-issued line identifier. |
+| `line_id` | SHA-256 hexadecimal string over a JSON array of typed representations of the eight retained source business fields, before normalization; not a source-issued line identifier. |
 | `source_sheet` | Original sheet label, or `input`. |
 | `source_row` | First retained source occurrence's assumed worksheet/CSV row coordinate. |
 

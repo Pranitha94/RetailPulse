@@ -1,5 +1,9 @@
 # RetailPulse — Completion report
 
+> **Current corrective acceptance:** the independent review passed and a fresh-clone candidate passed 104 tests with zero skips/failures. Full-source, PostgreSQL, empty-container and browser checks passed. Exact remote publication/CI remains pending. See [AUDIT_REPORT.md](AUDIT_REPORT.md) and [structured results](reports/AUDIT_RESULTS.json). The earlier delivery below is historical, not approval of subsequent changes.
+
+## Historical delivery snapshot
+
 ## Delivery status
 
 **Implemented, exercised, independently reviewed and published.** The implementation is in `Pranitha94/RetailPulse`, branch `main`.

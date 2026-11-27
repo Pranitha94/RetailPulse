@@ -42,11 +42,11 @@ One retained cleaned invoice line is one fact row. Date/customer/product/country
 
 ### 8. Why deterministic hash-derived keys?
 
-They remain stable when input ordering changes and do not require a shared sequence allocator for exports. The three non-date dimension keys are truncated SHA-256-derived integers with collision checks during dimension construction. The line key is a full digest of a JSON array of string representations of the eight retained source business fields, before normalization; JSON framing prevents ambiguous delimiter concatenation and source hashing preserves lines whose cleaned values converge. Trade-offs include collision risk, no reversible lineage inside the key, parsing-dependent cross-format identities, and unsafe automatic numeric coercion by CSV consumers. In Power BI I import bigint identifiers as **Text on both sides**. CSV input identifiers are also explicitly strings; Excel numeric display formats require separate care. Hashes do not anonymize source identifiers.
+They remain stable when input ordering changes and do not require a shared sequence allocator for exports. The three non-date dimension keys are truncated SHA-256-derived integers with collision checks during dimension construction. The line key is a full digest of a JSON array of typed representations of the eight retained source business fields, before normalization; JSON framing prevents ambiguous delimiter concatenation and source hashing preserves lines whose cleaned values converge. Trade-offs include collision risk, no reversible lineage inside the key, parsing-dependent cross-format identities, and unsafe automatic numeric coercion by CSV consumers. In Power BI I import bigint identifiers as **Text on both sides**. CSV input identifiers are also explicitly strings; Excel numeric display formats require separate care. Hashes do not anonymize source identifiers.
 
 ### 9. Is the load idempotent, and is it incremental?
 
-Repeated loads of the same snapshot should yield the same keys and totals; the integration test loads the same synthetic tables twice. The implementation is **full replacement**, not incremental upsert or CDC. A PostgreSQL transaction and advisory lock serialize replacement and protect rollback. `TRUNCATE` can block readers. Files are not atomically published with the database; operational atomicity is narrower than the database transaction.
+Repeated loads of the same snapshot should yield the same keys and totals; the integration test loads the same synthetic tables twice. The implementation is **full replacement**, not incremental upsert or CDC. A PostgreSQL transaction and advisory lock serialize replacement and protect rollback. Ordered DELETE preserves established repeatable-read snapshots; dead tuples require vacuum. Files are not atomically published with the database; operational atomicity is narrower than the database transaction.
 
 ### 10. How is the date dimension different from the forecast calendar?
 
@@ -119,3 +119,53 @@ Start with the clearly labeled offline sample; show source provenance, reconcili
 “Built a reproducible retail analytics pipeline with explicit returns handling, a five-table PostgreSQL/Power BI star schema, customer segmentation, and chronologically evaluated revenue forecasting.”
 
 Add a data volume, measured error, test count, or runtime **only after copying it from verified evidence and labeling the data mode**. Do not convert an analytical recommendation into a claimed percentage improvement in business revenue.
+
+## Audit, security and engineering follow-up questions
+
+### 25. How do you stop a product label from becoming a spreadsheet formula?
+
+CSV quoting alone does not stop a cell such as =1+1 from being evaluated by spreadsheet software. Dashboard downloads prefix formula-like text with an apostrophe and quote fields, while real negative numeric measures remain numbers. The source DataFrame and warehouse identifiers are not changed. This protects the initial import, not every spreadsheet save/reopen workflow.
+
+### 26. Does a dependency advisory prove this dashboard was exploited?
+
+No. It proves an installed version is affected under the advisory conditions. Exploitability also depends on whether the application reaches the vulnerable function with attacker-controlled input. The audit records that distinction, checks upstream affected/fixed versions, upgrades the compatible dependency chain, and reruns the scanner and functional tests. It does not claim a successful exploit that was never executed.
+
+### 27. Why can a security update require a Python and Streamlit update together?
+
+Dependencies have compatibility constraints. Patched Pillow 13 requires Python 3.11 or newer, while the older Streamlit pin excludes Pillow 13. Streamlit 1.67 permits the patched major version. Updating only one package with --no-deps could leave an inconsistent environment; supported Python, package metadata, the lock, pip check, and actual UI tests must agree.
+
+### 28. Why is a PostgreSQL rollback not enough to protect a whole pipeline run?
+
+A database transaction cannot undo a Parquet or CSV file already overwritten on disk. Published files need their own staging and failure-recovery policy, tested by injecting a failure after preparation. Even with protected files and a transactional database loader, they are not a distributed transaction across both stores. A credible design states that boundary instead of calling the whole system perfectly atomic.
+
+### 29. Why test a fresh container instead of only checking its health URL?
+
+The health URL can say the Streamlit server is alive even when the application cannot load data. A populated volume can also hide broken first-run sample generation. Start with no snapshot, open the actual dashboard, confirm the sample is generated once, navigate the pages, and then verify that rerunning does not replace the sample unnecessarily.
+
+### 30. How would you prove a clone is reproducible?
+
+Clone the actual repository into an isolated directory, create a fresh supported interpreter environment, execute the README installation commands, run pip check, and generate the offline sample without copying local data. Then run the tests and application journeys. Record the commit and commands; reusing an existing environment is not the same evidence.
+
+### 31. Are stored metrics and screenshots automatically fabricated because they are static?
+
+No. A saved evaluation result is legitimate when its input, method, source label and execution evidence are traceable. The audit should independently recompute errors from the saved actual/predicted values and compare important totals against data. A dashboard must not substitute those historical numbers for recalculation after filters. An unsupported number should be removed or clearly marked unverified.
+
+### 32. Why are there no REST API endpoints or API tests?
+
+The delivered interface is Streamlit, backed by Python functions and batch artifacts rather than a separate REST service. Tests should exercise those actual interfaces: cleaning and analytics functions, the CLI, PostgreSQL integration, and UI interactions. Adding a nonfunctional API scaffold merely to claim API experience would make the portfolio less credible.
+
+### 33. What is the difference between AppTest and an actual browser journey?
+
+AppTest executes the Streamlit application and can inspect widget state, tables and exceptions. A real browser additionally exercises the rendered frontend, navigation, keyboard interactions, download handling and layout. They complement one another. Neither alone proves accessibility, every browser version, high concurrency or production reliability.
+
+### 34. How should you explain the reported processing times?
+
+Explain exactly which stages were timed and the environment used. A run reusing parsed source data excludes Excel-reading cost and must not be advertised as a cold-load speedup. A single laptop observation is not an SLA or proof that performance generalizes to a much larger retailer. Sample mode is the practical offline demonstration path. The CLI metrics field measures compute/export work before optional PostgreSQL loading and local publication; separately timed audit jobs identify their full wall-time boundaries.
+
+### 35. What should a hiring manager ask you to change live?
+
+Ask for a small extension such as a reconciled monthly returns chart or a test for an empty customer selection. The developer should explain the intended denominator, write a failing test, implement the smallest correct change, and interpret the result. That exercise tests understanding better than memorizing screenshots. This repository audit cannot independently establish who authored the original work.
+
+### 36. Why not add microservices, a feature store and streaming immediately?
+
+The project is a local batch analytics portfolio application. Those systems introduce deployment, operational and testing costs without solving the current dataset task. Prefer clear modules, explicit metric definitions, reproducible artifacts and failure-tested boundaries. Introduce more infrastructure only after a measured requirement such as concurrent tenants or genuinely incremental data justifies it.

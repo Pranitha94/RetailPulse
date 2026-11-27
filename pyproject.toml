@@ -6,8 +6,8 @@ build-backend = "setuptools.build_meta"
 name = "retailpulse"
 version = "1.0.0"
 description = "Reproducible retail analytics and chronological revenue forecasting"
-requires-python = ">=3.10"
-dependencies = ["pandas>=2.2,<3", "numpy>=2,<3", "scikit-learn>=1.5,<2", "statsmodels>=0.14,<0.16", "streamlit>=1.45,<2", "plotly>=6,<8", "openpyxl>=3.1,<4", "pyarrow>=18", "psycopg[binary]>=3.2,<4", "sqlalchemy>=2,<3", "python-dotenv>=1,<2"]
+requires-python = ">=3.11"
+dependencies = ["pandas>=2.2,<3", "numpy>=2,<3", "scikit-learn>=1.5,<2", "statsmodels>=0.14,<0.16", "streamlit>=1.67,<2", "pillow>=13,<14", "plotly>=6,<8", "openpyxl>=3.1,<4", "pyarrow>=18", "psycopg[binary]>=3.2,<4", "sqlalchemy>=2,<3", "python-dotenv>=1,<2"]
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.9"]
 [project.scripts]

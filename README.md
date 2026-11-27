@@ -15,7 +15,11 @@ A reproducible retail analytics project: Python cleans invoice lines, exports a 
 - A weekly seasonal-naive forecast versus additive damped Holt–Winters, selected on validation MAE rather than final-test error.
 - Streamlit exploration and a documented Power BI build using consistent financial definitions.
 
-**Delivery:** [completion report](COMPLETION_REPORT.md) · [actual passing GitHub Actions evidence](reports/CI_RESULT.json) · [independent source-review hashes](reports/CODE_REVIEW.json).
+**Audit:** [current audit and acceptance status](AUDIT_REPORT.md). Older CI/review records are historical evidence, not approval of later changes.
+
+**Current local acceptance:** [104-test clean-clone results](reports/AUDIT_RESULTS.json) · [independent corrective review](reports/AUDIT_CODE_REVIEW.json).
+
+**Historical delivery:** [earlier completion report](COMPLETION_REPORT.md) · [earlier exact-revision CI](reports/CI_RESULT.json) · [earlier review](reports/CODE_REVIEW.json).
 
 **Evidence, not badges:** [verification commands and results](reports/VERIFICATION.md) and [resume bullets](RESUME_BULLETS.md) are the places to check measured accomplishments. An included configuration is not proof that Docker, CI, Power BI, or a full-data run succeeded. Run-specific aggregates and model errors are written under `reports/<mode>/`; detailed data stays local.
 
@@ -49,12 +53,12 @@ See [architecture and star ER diagram](docs/ARCHITECTURE.md) for grains, boundar
 
 ## Quick start: no database required
 
-Run commands from the repository root. The dashboard uses the current working directory as its project root, or the explicit `RETAILPULSE_PROJECT_ROOT` environment variable; it never derives writable data locations from `site-packages`. Only its designated default sample directory may be auto-generated; a missing external snapshot is an error, not permission to substitute synthetic data. Install Python **3.10 or newer** with venv/pip support. Use the same interpreter to install packages and run the project; do not mix bare `pip` with another Python installation. Internet access is needed for dependency installation, but sample generation itself is offline.
+Run commands from the repository root. The dashboard uses the current working directory as its project root, or the explicit `RETAILPULSE_PROJECT_ROOT` environment variable; it never derives writable data locations from `site-packages`. Only its designated default sample directory may be auto-generated; a missing external snapshot is an error, not permission to substitute synthetic data. Install Python **3.11 or newer** with venv/pip support. Use the same interpreter to install packages and run the project; do not mix bare `pip` with another Python installation. Internet access is needed for dependency installation, but sample generation itself is offline.
 
 ### Windows PowerShell
 
 ```powershell
-py -3.10 -m venv .venv
+py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
 .\.venv\Scripts\python.exe -m pip install --no-deps -e .
@@ -62,7 +66,7 @@ py -3.10 -m venv .venv
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-If the Python launcher is unavailable, replace `py -3.10` with an explicit path to an installed Python 3.10+ executable. No shell activation or PowerShell execution-policy change is required.
+If the Python launcher is unavailable, replace `py -3.11` with an explicit path to an installed Python 3.11+ executable. No shell activation or PowerShell execution-policy change is required.
 
 ### Linux / macOS / POSIX shell
 
@@ -97,6 +101,8 @@ $env:RETAILPULSE_DATA_DIR = "data/processed/uci"
 RETAILPULSE_DATA_DIR=data/processed/uci ./.venv/bin/python -m streamlit run app.py
 ./.venv/bin/python -m retailpulse.cli run --mode file --input path/to/transactions.csv --output data/processed/custom --reports reports/custom
 ```
+
+Use dedicated, non-overlapping output/report directories. Runs stage results privately, refuse unrelated files, and publish after successful stages; an existing writer lease prevents overlapping writers. A lease left by a forced termination must only be removed after confirming its recorded process is inactive. Version-2 manifests bind dashboard data/forecast bytes to hashes. This is not a distributed transaction with PostgreSQL or a power-loss recovery journal.
 
 The downloaded archive's SHA-256 and size are measured into `provenance.json`; no fixed checksum is asserted here. The download is streamed, but Excel ingestion and analytics are in-memory. Use a machine with enough memory for the complete workbook. A future forecast starts after the dataset's last historical date, **not after today's date**.
 
@@ -172,7 +178,7 @@ Dashboard navigation: **Executive overview**, **Sales**, **Customers**, **Produc
 ./.venv/bin/python -m ruff check src tests app.py
 ```
 
-The PostgreSQL integration test loads a synthetic snapshot twice and executes the SQL files. Do not point it at a UCI warehouse you want to preserve: it replaces that snapshot. See [SQL guide](docs/SQL_GUIDE.md) for queries and checks. `requirements-lock.txt` is the exact dependency snapshot captured from the project's Python 3.10 environment, including test tools; the quick start installs it before the package. Python 3.10 is the reference native environment. Package/platform availability can differ on other interpreters. For a deliberately refreshed environment, `python -m pip install -e ".[dev]"` resolves the broader `pyproject.toml` ranges instead, but that is not the same pinned environment or a verified cross-platform build.
+The PostgreSQL integration test loads a synthetic snapshot twice and executes the SQL files. Do not point it at a UCI warehouse you want to preserve: it replaces that snapshot. See [SQL guide](docs/SQL_GUIDE.md) for queries and checks. `requirements-lock.txt` is the exact dependency snapshot captured from the project's Python 3.11 environment, including test tools; the quick start installs it before the package. Python 3.11 is the reference native environment. Package/platform availability can differ on other interpreters. For a deliberately refreshed environment, `python -m pip install -e ".[dev]"` resolves the broader `pyproject.toml` ranges instead, but that is not the same pinned environment or a verified cross-platform build.
 
 ### Generated artifacts
 
@@ -200,7 +206,10 @@ Dashboard CSV downloads quote every cell and prefix formula-like **text** with a
 - [Data dictionary and cleaning policy](docs/DATA_DICTIONARY.md)
 - [SQL guide](docs/SQL_GUIDE.md)
 - [Power BI import, calendar, DAX, and manual dashboard build](docs/POWER_BI.md)
-- [Interview preparation](docs/INTERVIEW_PREPARATION.md)
+- [Interview preparation: 36 questions with answers](docs/INTERVIEW_PREPARATION.md)
+- [Two-minute demonstration script](docs/DEMO_SCRIPT.md)
+- [Beginner-friendly component guide](docs/BEGINNER_GUIDE.md)
+- [Current comprehensive audit](AUDIT_REPORT.md) and [verified features](reports/VERIFIED_FEATURES.md)
 - [Limitations and production next steps](docs/LIMITATIONS.md)
 - [Verification evidence](reports/VERIFICATION.md) · [Resume bullets](RESUME_BULLETS.md)
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import numbers
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -37,7 +38,12 @@ def sample_data(seed: int = 42) -> pd.DataFrame:
 
 
 def revenue_totals(revenue: pd.Series) -> dict[str, float]:
-    """Reject unrepresentable finances before any downstream publication."""
+    """Float64 finances: rounded binary approximations, not exact decimal money.
+
+    Convert before arithmetic so integer sums cannot wrap. Reject nonfinite
+    lines and totals rather than publishing an overflowed result.
+    """
+    revenue = pd.to_numeric(revenue, errors='coerce').astype('float64')
     if not np.isfinite(revenue).all():
         raise ValueError('Nonfinite line revenue; clean or quarantine the input first')
     with np.errstate(over='ignore', invalid='ignore'):
@@ -47,6 +53,31 @@ def revenue_totals(revenue: pd.Series) -> dict[str, float]:
     if not all(np.isfinite(value) for value in totals.values()):
         raise ValueError('Nonfinite aggregate revenue; totals exceed supported numeric range')
     return totals
+
+
+def _identifier(value):
+    """Canonicalize numeric cells only; numeric-looking text stays literal."""
+    if pd.isna(value):
+        return pd.NA
+    if isinstance(value, (float, np.floating)) and np.isfinite(value) and float(value).is_integer():
+        return str(int(value))
+    return str(value).strip()
+
+
+def _identity_value(value):
+    """Typed framing preserves text/number distinctions without int/float drift."""
+    if pd.isna(value):
+        return ['null', None]
+    if isinstance(value, str):
+        return ['text', value]
+    if isinstance(value, (bool, np.bool_)):
+        return ['boolean', bool(value)]
+    if isinstance(value, numbers.Integral):
+        return ['number', str(int(value))]
+    if isinstance(value, numbers.Real):
+        number = float(value)
+        return ['number', str(int(number)) if np.isfinite(number) and number.is_integer() else repr(number)]
+    return [type(value).__name__, str(value)]
 
 
 def clean(raw: pd.DataFrame) -> tuple[pd.DataFrame,pd.DataFrame,dict]:
@@ -65,14 +96,18 @@ def clean(raw: pd.DataFrame) -> tuple[pd.DataFrame,pd.DataFrame,dict]:
     df = df.loc[~duplicates].copy()
     # Identify retained source business lines BEFORE sign/key normalization.
     # JSON framing avoids ambiguous delimiter concatenation in descriptions.
-    df['line_id'] = [hashlib.sha256(json.dumps([str(v) for v in row],
+    df['line_id'] = [hashlib.sha256(json.dumps([_identity_value(v) for v in row],
         ensure_ascii=False).encode('utf-8')).hexdigest()
         for row in df[list(COLUMNS.values())].itertuples(index=False, name=None)]
+    if not df.line_id.is_unique:
+        raise ValueError('Retained source lines have duplicate identities; snapshot not published')
     for col in ['quantity','price']:
-        df[col] = pd.to_numeric(df[col],errors='coerce')
+        # Float64 BEFORE multiply/abs/negation, including int64 minimum.
+        df[col] = pd.to_numeric(df[col],errors='coerce').astype('float64')
     df['invoice_date'] = pd.to_datetime(df.invoice_date,errors='coerce',format='mixed')
-    for col in ['invoice','product_id','country']:
-        df[col] = df[col].astype('string').str.strip()
+    for col in ['invoice', 'product_id', 'customer_id']:
+        df[col] = df[col].map(_identifier).astype('string')
+    df['country'] = df.country.astype('string').str.strip()
     # Finite inputs can overflow during multiplication or decimal rounding.
     with np.errstate(over='ignore', invalid='ignore'):
         nonfinite_revenue = ~np.isfinite((df.quantity * df.price).round(4))
@@ -87,8 +122,7 @@ def clean(raw: pd.DataFrame) -> tuple[pd.DataFrame,pd.DataFrame,dict]:
     quarantine['reason'] = 'invalid price, quantity, timestamp or business key'
     quarantine.loc[nonfinite_revenue.loc[quarantine.index], 'reason'] = 'nonfinite computed revenue'
     df = df.loc[~invalid].copy()
-    df['customer_id'] = (df.customer_id.astype('string').str.strip()
-        .str.replace(r'\.0$','',regex=True).replace('',pd.NA).fillna('UNKNOWN'))
+    df['customer_id'] = df.customer_id.replace('',pd.NA).fillna('UNKNOWN')
     df['description'] = df.description.fillna('Unknown description').astype(str)
     df['country'] = df.country.replace('',pd.NA).fillna('Unknown')
     df['is_cancellation'] = df.invoice.str.upper().str.startswith('C')
@@ -133,10 +167,11 @@ def download(directory: Path) -> tuple[Path,dict]:
 
 def ingest(path: Path) -> pd.DataFrame:
     if path.suffix.lower()=='.csv':
-        return pd.read_csv(path, dtype={'Invoice':'string','StockCode':'string','Customer ID':'string'})
+        return pd.read_csv(path, dtype={'Invoice':'string','StockCode':'string','Customer ID':'string'},
+                           keep_default_na=False, na_values=[''])
     if path.suffix.lower() not in {'.xlsx','.xls'}:
         raise ValueError('Input must be CSV or Excel')
-    sheets = pd.read_excel(path,sheet_name=None)
+    sheets = pd.read_excel(path,sheet_name=None,dtype=object,keep_default_na=False,na_values=[''])
     return pd.concat([frame.assign(source_sheet=name) for name,frame in sheets.items()],ignore_index=True)
 
 

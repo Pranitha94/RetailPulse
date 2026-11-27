@@ -8,19 +8,30 @@ from statsmodels.tsa.holtwinters import ExponentialSmoothing
 
 def error_metrics(actual: np.ndarray, predicted: np.ndarray) -> dict:
     actual,predicted = np.asarray(actual,dtype=float),np.asarray(predicted,dtype=float)
-    if len(actual)!=len(predicted) or not len(actual):
-        raise ValueError('Metrics require equal nonempty arrays')
-    errors = actual-predicted
-    denominator = np.abs(actual).sum()
-    return {'mae':float(np.abs(errors).mean()),'rmse':float(np.sqrt(np.mean(errors**2))),
-            'wape':float(np.abs(errors).sum()/denominator) if denominator else None}
+    if (actual.ndim != 1 or predicted.ndim != 1 or actual.shape != predicted.shape
+            or not actual.size or not np.isfinite(actual).all() or not np.isfinite(predicted).all()):
+        raise ValueError('Metrics require equal nonempty finite one-dimensional arrays')
+    with np.errstate(over='ignore', invalid='ignore'):
+        errors = actual - predicted
+    if not np.isfinite(errors).all():
+        raise ValueError('Metric errors exceed supported numeric range')
+    scale = max(float(np.abs(errors).max()), 1.0)
+    normalized = errors / scale
+    ratio_scale = max(scale, float(np.abs(actual).max()))
+    denominator = np.abs(actual / ratio_scale).sum()
+    with np.errstate(over='ignore', invalid='ignore'):
+        scores = {'mae': float(np.abs(normalized).mean() * scale),
+                  'rmse': float(np.sqrt(np.mean(normalized**2)) * scale),
+                  'wape': float(np.abs(errors / ratio_scale).sum() / denominator) if denominator else None}
+    if any(value is not None and not np.isfinite(value) for value in scores.values()):
+        raise ValueError('Metric results exceed supported numeric range')
+    return scores
 
 
 def _predict(train: pd.Series, steps: int, name: str) -> np.ndarray:
     if name=='seasonal_naive':
         return np.resize(train.iloc[-7:].to_numpy(),steps)
-    model = ExponentialSmoothing(train,trend='add',damped_trend=True,
-              seasonal='add',seasonal_periods=7,initialization_method='estimated')
+
     # Fit in scaled units for numerical stability with high-magnitude UCI revenue.
     scale = max(float(train.abs().mean()),1.)
     model = ExponentialSmoothing(train/scale,trend='add',damped_trend=True,

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import csv
+import hashlib
+import io
 import json
 import os
 import re
@@ -34,7 +36,12 @@ def load_snapshot(directory: str, signature: tuple) -> tuple[pd.DataFrame, dict]
     """Cache by absolute source AND file signature; callers receive private copies."""
     path = Path(directory)
     manifest = json.loads((path / "manifest.json").read_text(encoding="utf-8"))
-    transactions = pd.read_parquet(path / "transactions.parquet")
+    payload = (path / 'transactions.parquet').read_bytes()
+    if manifest.get('version', 1) >= 2:
+        expected = manifest.get('artifacts', {}).get('transactions.parquet')
+        if not expected or hashlib.sha256(payload).hexdigest() != expected:
+            raise ValueError('Snapshot integrity check failed; refresh or rerun the source pipeline.')
+    transactions = pd.read_parquet(io.BytesIO(payload))
     if transactions.empty:
         raise ValueError("Snapshot contains no transactions. Rerun the source pipeline.")
     required = {
@@ -53,6 +60,13 @@ def load_snapshot(directory: str, signature: tuple) -> tuple[pd.DataFrame, dict]
     transactions["invoice_date"] = pd.to_datetime(transactions.invoice_date)
     if transactions.invoice_date.isna().any():
         raise ValueError("Snapshot contains invalid timestamps. Rerun the source pipeline.")
+    recorded = manifest.get('metrics', {}).get('quality', {})
+    if 'clean_rows' in recorded and recorded['clean_rows'] != len(transactions):
+        raise ValueError('Snapshot row reconciliation failed; rerun the source pipeline.')
+    if 'net_revenue' in recorded:
+        measured = kpis(transactions)['net_revenue']
+        if abs(measured - recorded['net_revenue']) > 0.0001:
+            raise ValueError('Snapshot revenue reconciliation failed; rerun the source pipeline.')
     return transactions, manifest
 
 
@@ -83,6 +97,9 @@ def style() -> None:
 
 
 def chart(figure) -> None:
+    for trace in figure.data:
+        if trace.type == 'scatter' and trace.x is not None and len(trace.x) == 1:
+            trace.update(mode='lines+markers')
     figure.update_layout(
         template="plotly_white",
         height=330,
@@ -380,16 +397,21 @@ def geography(frame: pd.DataFrame, source: str, scope: str) -> None:
 
 
 @st.cache_data(show_spinner=False, max_entries=4)
-def load_forecast(directory: str, signature: tuple) -> dict[str, pd.DataFrame]:
+def load_forecast(directory: str, signature: tuple, expected_hashes: dict | None = None) -> dict[str, pd.DataFrame]:
     path = Path(directory)
-    return {
-        name: pd.read_csv(path / f"{name}.csv", parse_dates=["date"])
-        for name in ["daily", "backtest", "future"]
-        if (path / f"{name}.csv").exists()
-    }
+    result = {}
+    for name in ['daily', 'backtest', 'future']:
+        filename = f'{name}.csv'
+        if not (path / filename).exists():
+            continue
+        payload = (path / filename).read_bytes()
+        if expected_hashes is not None and hashlib.sha256(payload).hexdigest() != expected_hashes.get(filename):
+            raise ValueError('Forecast artifact integrity check failed; refresh or rerun the source pipeline.')
+        result[name] = pd.read_csv(io.BytesIO(payload), parse_dates=['date'])
+    return result
 
 
-def forecast_page(directory: Path, source: str, metrics: dict) -> None:
+def forecast_page(directory: Path, source: str, metrics: dict, expected_hashes: dict | None = None) -> None:
     st.warning(
         "GLOBAL FORECAST · All countries and the entire source window. Sidebar date/country filters do NOT apply."
     )
@@ -398,7 +420,11 @@ def forecast_page(directory: Path, source: str, metrics: dict) -> None:
     if report.get("unavailable") or not report.get("selected_model"):
         st.info("Forecast unavailable: " + report.get("unavailable", "No model report in this snapshot."))
         return
-    artifacts = load_forecast(str(directory), snapshot_signature(directory))
+    try:
+        artifacts = load_forecast(str(directory), snapshot_signature(directory), expected_hashes)
+    except (OSError, ValueError, KeyError) as error:
+        st.error(str(error))
+        return
     if not all(name in artifacts for name in ["daily", "backtest", "future"]):
         st.info("Forecast artifacts are incomplete. Rerun the source pipeline; no forecast is fabricated.")
         return
@@ -516,13 +542,15 @@ def main() -> None:
             with st.spinner("Preparing the labeled offline sample…"):
                 run_pipeline("sample", directory, root / "reports/sample")
         transactions, manifest = load_snapshot(str(directory), snapshot_signature(directory))
-    except (OSError, ValueError, KeyError) as error:
+    except (OSError, ValueError, KeyError, RuntimeError) as error:
         st.error(f"Unable to load snapshot: {error}")
         st.info(
             "Run the RetailPulse pipeline first. RETAILPULSE_DATA_DIR must point to a processed snapshot directory."
         )
         st.stop()
     source = manifest.get("mode", "UNLABELED SOURCE")
+    if manifest.get('version', 1) < 2:
+        st.caption('Legacy snapshot: row/revenue checks only; rerun the pipeline to generate artifact integrity hashes.')
     st.sidebar.caption(f"SOURCE · {source}")
     st.sidebar.caption(str(directory))
     page = st.sidebar.radio("Workspace", PAGES, key="page")
@@ -553,7 +581,8 @@ def main() -> None:
     )
     st.divider()
     if page == "Forecast":
-        forecast_page(directory, source, metrics)
+        forecast_page(directory, source, metrics,
+                      manifest.get('artifacts', {}) if manifest.get('version', 1) >= 2 else None)
         return
     if frame.empty:
         st.info("No transactions match these filters. Choose another date range or at least one country.")

@@ -75,7 +75,7 @@ Each nonempty page exposes real aggregate CSV downloads. Every export includes i
 
 ## Verification evidence
 
-Commands use the project's `.venv/Scripts/python.exe` (Python 3.10).
+The original UI checks below used Python 3.10. The corrective audit uses Python 3.11 and updated dependencies; see AUDIT_REPORT.md for current acceptance.
 
 Baseline, before dashboard changes:
 

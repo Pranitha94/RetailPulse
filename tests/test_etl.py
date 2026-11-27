@@ -121,6 +121,24 @@ def test_clean_rejects_nonfinite_aggregate_before_pipeline_publishes(sign, tmp_p
     assert not list(reports.glob('**/*'))
 
 
+def test_integer_arithmetic_never_wraps_before_conversion():
+    import numpy as np
+    from retailpulse.etl import revenue_totals
+
+    raw = sample_data().iloc[:2].copy()
+    raw['Invoice'] = ['1', 'C2']
+    raw['Quantity'] = np.array([2**62, -(2**63)], dtype=np.int64)
+    raw['Price'] = np.array([4, 1], dtype=np.int64)
+    result, quarantine, report = clean(raw)
+    assert quarantine.empty
+    assert result.quantity.tolist() == [float(2**62), -float(2**63)]
+    assert result.revenue.tolist() == [float(2**64), -float(2**63)]
+    assert report['net_revenue'] == float(2**63)
+    totals = revenue_totals(pd.Series([2**62, 2**62], dtype='int64'))
+    assert totals == {'net_revenue': float(2**63), 'gross_revenue': float(2**63),
+                      'returns_value': 0.0}
+
+
 def test_missing_columns_rejected():
     with pytest.raises(ValueError,match='Missing'):
         clean(pd.DataFrame({'a':[1]}))

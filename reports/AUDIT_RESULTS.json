@@ -1,0 +1,283 @@
+{
+  "updated_at_utc": "2026-11-27T18:15:58.642044+00:00",
+  "status": "Local corrective acceptance complete; remote publication and exact-SHA CI pending",
+  "python_reference": "3.11",
+  "full_source": {
+    "executed_at_utc": "2026-11-27T14:14:10.462211+00:00",
+    "source": "Full official UCI workbook; all sheets read with corrected ingest; no cache or sample substitution",
+    "quality": {
+      "raw_rows": 1067371,
+      "duplicate_rows": 34335,
+      "quarantined_rows": 6019,
+      "clean_rows": 1027017,
+      "unknown_customer_rows": 229202,
+      "cancellation_positive_quantity": 1,
+      "net_revenue": 19013462.69799999,
+      "gross_revenue": 20476260.447999995,
+      "returns_value": 1462797.75
+    },
+    "forecast": {
+      "selected_model": "holt_winters",
+      "selection_rule": "lowest validation MAE (test never used)",
+      "train_start": "2009-12-01",
+      "train_end": "2011-10-14",
+      "validation_start": "2011-10-15",
+      "validation_end": "2011-11-11",
+      "test_start": "2011-11-12",
+      "test_end": "2011-12-09",
+      "future_start": "2011-12-10",
+      "future_end": "2012-01-08",
+      "validation_metrics": {
+        "seasonal_naive": {
+          "mae": 13091.913571428573,
+          "rmse": 17206.928632136824,
+          "wape": 0.32698655392542286
+        },
+        "holt_winters": {
+          "mae": 12306.568298265945,
+          "rmse": 15325.537597666336,
+          "wape": 0.3073715951868094
+        }
+      },
+      "test_metrics": {
+        "seasonal_naive": {
+          "mae": 10880.098214285714,
+          "rmse": 14453.907877036105,
+          "wape": 0.2276685487041996
+        },
+        "holt_winters": {
+          "mae": 13590.858780102923,
+          "rmse": 18115.201974269723,
+          "wape": 0.2843918348133127
+        }
+      },
+      "daily_observations": 739,
+      "frequency": "calendar day; absent days zero",
+      "scope": "global all countries, all cleaned transactions",
+      "caveat": "Boundary dates may be partial. Forecast dates follow historical dataset, not today. No prediction interval."
+    },
+    "clustering": {
+      "kmeans": {
+        "silhouette": 0.36408745926550057,
+        "clusters": 4,
+        "customers": 5878,
+        "silhouette_sample_size": 2000
+      },
+      "agglomerative": {
+        "silhouette": 0.33066497526376204,
+        "clusters": 4,
+        "customers": 5878,
+        "silhouette_sample_size": 2000
+      }
+    },
+    "provenance": {
+      "source": "UCI Online Retail II",
+      "url": "https://archive.ics.uci.edu/static/public/502/online+retail+ii.zip",
+      "doi": "10.24432/C5CG6D",
+      "license": "CC BY 4.0",
+      "sha256": "572e36277c2390fbfde10664750731e0a86f55e33470d91919085f0408e67bfb",
+      "archive_bytes": 45622418
+    },
+    "implementation_sha256": {
+      "etl.py": "94eabaf3add7e41dbb77efe7fbd5df68f4e36e35ca21fd9022396be86bac4f2c",
+      "analytics.py": "5981ee06e2b168b50ce153542915c43c01a9844085e0d6c2b565f17ccb43b004",
+      "forecast.py": "c7b2d8503a6611afb5c2f4069396d7bbddd6ef94377da7665db607bb51ee7ce9",
+      "warehouse.py": "fb214d332779236f7dfb28ad2d7f22514153f5f9e002d536d510c840e6ecba18",
+      "cli.py": "63cc4f1fc92ed448b25bd86d3aaf540c3176ec8bdf9db2726806f455cf6fe308",
+      "snapshots.py": "01bf298cc06ca231f3dcb1178ccb9db94076a06587fb596b721c1aa1a5ad6376"
+    },
+    "elapsed_seconds": 426.82132109999657,
+    "database": "Not part of this job; isolated integration acceptance recorded separately"
+  },
+  "full_warehouse": {
+    "executed_at_utc": "2026-11-27T14:31:57.914316+00:00",
+    "scope": "Corrected full UCI exports; isolated server 55446; main server 55440 untouched",
+    "fact_rows": 1027017,
+    "net_revenue_exact": "19013462.698",
+    "monthly_sql_matches_pandas": true,
+    "full_load_seconds": [
+      97.41194019999239,
+      117.51729740000155
+    ],
+    "repeat_load_verified": true,
+    "dimensions": {
+      "dim_customer": 5940,
+      "dim_product": 4931,
+      "dim_country": 43,
+      "dim_date": 604
+    },
+    "sql_query_rows": {
+      "cohort_retention.sql": 325,
+      "country_ranking.sql": 43,
+      "growth.sql": 25,
+      "monthly_revenue.sql": 25,
+      "order_value.sql": 1,
+      "product_ranking.sql": 25,
+      "repeat_purchases.sql": 1,
+      "returns_cancellations.sql": 2,
+      "rfm.sql": 5878,
+      "yearly_revenue.sql": 3
+    }
+  },
+  "initial_integrated_tests": {
+    "errors": "0",
+    "failures": "1",
+    "skipped": "0",
+    "tests": "104",
+    "time": "96.788"
+  },
+  "initial_failure_explanation": "The returns-only UI fixture reused an inconsistent full-source manifest. Fixture corrected; affected regression passed. Final full run recorded separately.",
+  "docker_empty_packaged_runtime": {
+    "empty_at_start": true,
+    "pages": [
+      "Executive overview",
+      "Sales",
+      "Customers",
+      "Products",
+      "Geography",
+      "Forecast",
+      "Data quality"
+    ],
+    "sample_generated_once": true,
+    "manifest_version": 2,
+    "source": "SYNTHETIC SAMPLE",
+    "charts_and_exports_verified": true
+  },
+  "browser": {
+    "pages": [
+      "Executive overview",
+      "Sales",
+      "Customers",
+      "Products",
+      "Geography",
+      "Forecast",
+      "Data quality"
+    ],
+    "javascript_errors": [],
+    "filters": {
+      "france": {
+        "title": "Executive overview",
+        "metrics": [
+          "£51,096.25",
+          "£53,655.00",
+          "£2,558.75",
+          "804"
+        ],
+        "source": true,
+        "exceptions": 0,
+        "errors": []
+      },
+      "empty": {
+        "empty": true,
+        "exceptions": 0,
+        "errors": []
+      }
+    },
+    "download": {
+      "file": "retailpulse_global_quality_report.csv",
+      "headers": [
+        "raw_rows",
+        "duplicate_rows",
+        "quarantined_rows",
+        "clean_rows",
+        "unknown_customer_rows",
+        "cancellation_positive_quantity",
+        "net_revenue",
+        "gross_revenue",
+        "returns_value",
+        "source",
+        "scope",
+        "currency"
+      ],
+      "rows": 1,
+      "source": "SYNTHETIC SAMPLE",
+      "row_reconciliation": true
+    },
+    "desktop_width": 1440,
+    "scope": "All seven pages; actual rendered Plotly traces; France value independently computed; empty selection; actual quality CSV parsed. No exhaustive accessibility/mobile/concurrency claim."
+  },
+  "deliverables": {
+    "interview_questions_verified": 36,
+    "demonstration_seconds": 120
+  },
+  "manual_boundaries": [
+    "Power BI Desktop, DAX execution and PBIX were not executed",
+    "No cloud production deployment"
+  ],
+  "native_clean_clone_acceptance": {
+    "method": "fresh git clone plus exact staged candidate overlay before commit",
+    "isolation_overrides": [
+      "Dedicated PostgreSQL fixture on port 55446, database retailpulse_test",
+      "Explicit Python 3.11 executable instead of py launcher, as permitted by README",
+      "JUnit and pytest temporary files stored outside the clone under project audit/scratch storage"
+    ],
+    "steps": [
+      {
+        "name": "create fresh Python 3.11 venv",
+        "exit_code": 0,
+        "seconds": 26.836516900002607
+      },
+      {
+        "name": "README pip upgrade",
+        "exit_code": 0,
+        "seconds": 19.000544399998034
+      },
+      {
+        "name": "README pinned install",
+        "exit_code": 0,
+        "seconds": 363.5921950000047
+      },
+      {
+        "name": "README editable install",
+        "exit_code": 0,
+        "seconds": 11.330268199992133
+      },
+      {
+        "name": "pip compatibility",
+        "exit_code": 0,
+        "seconds": 0.965261899997131
+      },
+      {
+        "name": "verify clone imports",
+        "exit_code": 0,
+        "seconds": 0.09200920000148471
+      },
+      {
+        "name": "README offline sample command",
+        "exit_code": 0,
+        "seconds": 34.363653699998395
+      },
+      {
+        "name": "settled-candidate full native tests",
+        "exit_code": 0,
+        "seconds": 98.5124141999986
+      },
+      {
+        "name": "Ruff",
+        "exit_code": 0,
+        "seconds": 1.9518846999999369
+      }
+    ],
+    "tests": {
+      "tests": 104,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 96.326
+    },
+    "elapsed_seconds": 556.6872338999965,
+    "executed_at_utc": "2026-11-27T18:14:42.668752+00:00",
+    "passed": true
+  },
+  "independent_review": {
+    "passed": true,
+    "canonical_hashes_matched": 28,
+    "evidence": "AUDIT_CODE_REVIEW.json"
+  },
+  "dependency_advisory_scan": {
+    "packages": 64,
+    "reported_advisories": 0,
+    "scope": "Recorded pip-audit report; every package/version matches the current pins. Not an OS/Python binary audit or a future-security guarantee.",
+    "report_mtime_utc": "2026-11-27T03:03:05.063794+00:00"
+  }
+}

@@ -1,4 +1,6 @@
-# RetailPulse delivery verification
+# Historical RetailPulse delivery verification
+
+> These November 26 checks apply to the exact older revisions named below. The later comprehensive audit found defects missed by that suite. Current corrective acceptance is in [AUDIT_REPORT.md](../AUDIT_REPORT.md) and `AUDIT_RESULTS.json`; do not treat the historical approval as approval of changed code.
 
 Verification date: **November 26, 2026**. Native reference: Windows, project-local Python 3.10 environment. Container reference: Python 3.11, PostgreSQL 16. This is execution evidence, not a claim of production deployment.
 

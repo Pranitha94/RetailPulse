@@ -166,13 +166,16 @@ def test_cache_tracks_snapshot_changes_and_does_not_leak_mutations(tmp_path):
 
 
 def test_customer_page_handles_returns_only_and_unknown_ids(monkeypatch, tmp_path):
-    import shutil
+    import json
 
-    shutil.copy(ROOT / "data/processed/sample/manifest.json", tmp_path / "manifest.json")
     original = pd.read_parquet(ROOT / "data/processed/sample/transactions.parquet")
     original = original.loc[original.revenue.lt(0)].head(5).copy()
     original["customer_id"] = "UNKNOWN"
     original.to_parquet(tmp_path / "transactions.parquet", index=False)
+    (tmp_path / 'manifest.json').write_text(json.dumps({
+        'mode': 'SYNTHETIC RETURNS-ONLY FIXTURE',
+        'metrics': {'quality': {'clean_rows': len(original),
+                                'net_revenue': float(original.revenue.sum())}}}))
     monkeypatch.setenv("RETAILPULSE_DATA_DIR", str(tmp_path))
     app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
     app.sidebar.radio(key="page").set_value("Customers").run()
