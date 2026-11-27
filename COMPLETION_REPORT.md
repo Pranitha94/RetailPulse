@@ -1,6 +1,6 @@
 # RetailPulse — Completion report
 
-> **Current corrective acceptance:** the independent review passed and a fresh-clone candidate passed 104 tests with zero skips/failures. Full-source, PostgreSQL, empty-container and browser checks passed. Exact remote publication/CI remains pending. See [AUDIT_REPORT.md](AUDIT_REPORT.md) and [structured results](reports/AUDIT_RESULTS.json). The earlier delivery below is historical, not approval of subsequent changes.
+> **Current corrective acceptance:** the independent review passed and a fresh-clone candidate passed 104 tests with zero skips/failures. Full-source, PostgreSQL, empty-container and browser checks passed. Implementation `333d6ccce699f0c21c6a5c04de1b348bfae433eb` is published; GitHub Actions run **46048379602** passed **104 tests** and the PostgreSQL sample CLI. A later documentation-only evidence commit keeps executable hashes unchanged. See [AUDIT_REPORT.md](AUDIT_REPORT.md) and [structured results](reports/AUDIT_RESULTS.json). The earlier delivery below is historical, not approval of subsequent changes.
 
 ## Historical delivery snapshot
 

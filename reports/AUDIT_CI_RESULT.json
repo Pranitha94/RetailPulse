@@ -1,0 +1,141 @@
+{
+  "conclusion": "success",
+  "databaseId": 46048379602,
+  "headSha": "333d6ccce699f0c21c6a5c04de1b348bfae433eb",
+  "jobs": [
+    {
+      "completedAt": "2026-11-27T18:18:52Z",
+      "conclusion": "success",
+      "databaseId": 140673239150,
+      "name": "test",
+      "startedAt": "2026-11-27T18:17:49Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-11-27T18:17:50Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-11-27T18:17:49Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-27T18:18:02Z",
+          "conclusion": "success",
+          "name": "Initialize containers",
+          "number": 2,
+          "startedAt": "2026-11-27T18:17:50Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-27T18:18:02Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 3,
+          "startedAt": "2026-11-27T18:18:02Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-27T18:18:05Z",
+          "conclusion": "success",
+          "name": "Run actions/setup-python@v5",
+          "number": 4,
+          "startedAt": "2026-11-27T18:18:02Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-27T18:18:25Z",
+          "conclusion": "success",
+          "name": "Run python -m pip install -r requirements-lock.txt",
+          "number": 5,
+          "startedAt": "2026-11-27T18:18:05Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-27T18:18:27Z",
+          "conclusion": "success",
+          "name": "Run python -m pip install --no-deps -e .",
+          "number": 6,
+          "startedAt": "2026-11-27T18:18:25Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-27T18:18:27Z",
+          "conclusion": "success",
+          "name": "Run python -m ruff check src tests app.py",
+          "number": 7,
+          "startedAt": "2026-11-27T18:18:27Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-27T18:18:41Z",
+          "conclusion": "success",
+          "name": "Run python -m pytest -q --junitxml=reports/junit.xml",
+          "number": 8,
+          "startedAt": "2026-11-27T18:18:27Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-27T18:18:42Z",
+          "conclusion": "success",
+          "name": "Run python -m retailpulse.cli run --mode sample --postgres",
+          "number": 9,
+          "startedAt": "2026-11-27T18:18:41Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-27T18:18:43Z",
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@v4",
+          "number": 10,
+          "startedAt": "2026-11-27T18:18:42Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-27T18:18:45Z",
+          "conclusion": "success",
+          "name": "Post Run actions/setup-python@v5",
+          "number": 18,
+          "startedAt": "2026-11-27T18:18:43Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-27T18:18:45Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 19,
+          "startedAt": "2026-11-27T18:18:45Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-27T18:18:51Z",
+          "conclusion": "success",
+          "name": "Stop containers",
+          "number": 20,
+          "startedAt": "2026-11-27T18:18:45Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-11-27T18:18:51Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 21,
+          "startedAt": "2026-11-27T18:18:51Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/Pranitha94/RetailPulse/actions/runs/46048379602/job/140673239150"
+    }
+  ],
+  "status": "completed",
+  "url": "https://github.com/Pranitha94/RetailPulse/actions/runs/46048379602",
+  "test_results": {
+    "tests": 104,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 12.818
+  },
+  "sample_postgres_cli_verified": true,
+  "scope": "Actual GitHub checkout/installation, lint, 104 tests and PostgreSQL sample CLI for headSha. Any evidence-only follow-up retains unchanged executable hashes; it is not a second tested implementation."
+}

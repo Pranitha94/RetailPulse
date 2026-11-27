@@ -1,6 +1,6 @@
 # RetailPulse — independent audit and corrective acceptance
 
-**Status: local corrective acceptance complete; remote publication/CI verification pending.** This report supersedes broad completion claims in the earlier delivery evidence. No production-readiness certification is made.
+**Status: corrective audit completed, implementation published and exact-revision GitHub CI verified.** This report supersedes broad completion claims in the earlier delivery evidence. No production-readiness certification is made.
 
 ## Scope and method
 
@@ -36,7 +36,7 @@ No fabricated published measurements or demonstrated forecast leakage were found
 - Ruff passed; `pip check` passed. All installed application/test versions matched the pins with no unpinned extras other than installer/package metadata.
 - Updated Docker image built successfully. A genuinely empty non-editable container, with networking disabled, generated the labeled sample once and rendered **all seven pages with charts and downloads**, using a version-2 manifest. Empty-filter reruns did not regenerate the source.
 
-Structured local acceptance is recorded in `reports/AUDIT_RESULTS.json`; [corrective review and canonical hashes](reports/AUDIT_CODE_REVIEW.json) independently approve the executable changes. The corrected million-row exports were loaded twice on an isolated PostgreSQL server in **97.41 and 117.52 seconds**; all ten SQL analyses ran and monthly results matched Pandas. The actual browser rendered all seven pages without captured exceptions, parsed a real quality CSV, verified a France filter against an independently computed total and handled an empty selection. Remote publication/CI is recorded separately only after readback. Earlier CI and review JSON files identify older exact revisions; they must not be presented as approval of unreviewed later code.
+Structured local acceptance is recorded in `reports/AUDIT_RESULTS.json`; [corrective review and canonical hashes](reports/AUDIT_CODE_REVIEW.json) independently approve the executable changes. The corrected million-row exports were loaded twice on an isolated PostgreSQL server in **97.41 and 117.52 seconds**; all ten SQL analyses ran and monthly results matched Pandas. The actual browser rendered all seven pages without captured exceptions, parsed a real quality CSV, verified a France filter against an independently computed total and handled an empty selection. GitHub Actions run **46048379602** succeeded on implementation **333d6ccce699f0c21c6a5c04de1b348bfae433eb** after an actual fresh checkout/install, Ruff, **104 tests with zero failures/skips**, and the PostgreSQL sample CLI. [Exact remote evidence](reports/AUDIT_CI_RESULT.json) records the tested SHA. A final documentation/evidence-only follow-up retains unchanged executable hashes; it is not represented as a second CI-tested implementation. Earlier CI and review JSON files identify older exact revisions; they must not be presented as approval of unreviewed later code.
 
 ## Verified features and requested deliverables
 

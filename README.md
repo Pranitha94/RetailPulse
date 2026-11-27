@@ -17,7 +17,7 @@ A reproducible retail analytics project: Python cleans invoice lines, exports a 
 
 **Audit:** [current audit and acceptance status](AUDIT_REPORT.md). Older CI/review records are historical evidence, not approval of later changes.
 
-**Current local acceptance:** [104-test clean-clone results](reports/AUDIT_RESULTS.json) · [independent corrective review](reports/AUDIT_CODE_REVIEW.json).
+**Current verified delivery:** [104-test clean-clone results](reports/AUDIT_RESULTS.json) · [independent corrective review](reports/AUDIT_CODE_REVIEW.json) · [successful exact-revision GitHub CI](reports/AUDIT_CI_RESULT.json).
 
 **Historical delivery:** [earlier completion report](COMPLETION_REPORT.md) · [earlier exact-revision CI](reports/CI_RESULT.json) · [earlier review](reports/CODE_REVIEW.json).
 

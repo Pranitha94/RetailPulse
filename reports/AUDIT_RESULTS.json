@@ -1,6 +1,6 @@
 {
-  "updated_at_utc": "2026-11-27T18:15:58.642044+00:00",
-  "status": "Local corrective acceptance complete; remote publication and exact-SHA CI pending",
+  "updated_at_utc": "2026-11-27T18:21:17.679646+00:00",
+  "status": "Completed within documented portfolio scope; implementation published and exact-SHA CI verified",
   "python_reference": "3.11",
   "full_source": {
     "executed_at_utc": "2026-11-27T14:14:10.462211+00:00",
@@ -279,5 +279,21 @@
     "reported_advisories": 0,
     "scope": "Recorded pip-audit report; every package/version matches the current pins. Not an OS/Python binary audit or a future-security guarantee.",
     "report_mtime_utc": "2026-11-27T03:03:05.063794+00:00"
+  },
+  "publication": {
+    "implementation_commit": "333d6ccce699f0c21c6a5c04de1b348bfae433eb",
+    "branch": "main",
+    "ci_run_id": 46048379602,
+    "ci_url": "https://github.com/Pranitha94/RetailPulse/actions/runs/46048379602",
+    "ci_conclusion": "success",
+    "ci_tests": {
+      "tests": 104,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 12.818
+    },
+    "remote_ref_readback_verified": true,
+    "followup_boundary": "A documentation/evidence-only follow-up may follow this tested implementation; canonical executable hashes remain unchanged."
   }
 }
